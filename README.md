@@ -4,13 +4,28 @@
 
 这里会分享我边学边做的作品和源码。欢迎下载试玩！哪儿好玩、哪儿卡手，或者你有个想试试的玩法，都欢迎[来聊聊](https://github.com/liudeyuan43/AI-Game/issues)。
 
-## 末日余烬
+## 末日余烬 · 1.7.0
 
 一款用 AI 辅助开发的离线单机肉鸽。你扮演地球战士刘德林，深入蚀星营救公主。拖动走位，自动攻击，弹药无限。倒下后，带上晶核去刘德元的商店，再出发。
 
-**[下载安卓版 APK](https://raw.githubusercontent.com/liudeyuan43/AI-Game/refs/heads/main/downloads/AshenFront-1.5.0-Full.apk)**　·　[下载离线网页版](https://raw.githubusercontent.com/liudeyuan43/AI-Game/refs/heads/main/downloads/AshenFront-1.5.0.html)　·　**[提个玩法建议](https://github.com/liudeyuan43/AI-Game/issues/new?template=feedback.md)**　·　[报告故障](https://github.com/liudeyuan43/AI-Game/issues/new?template=bug.md)
+**[下载安卓版 APK](https://raw.githubusercontent.com/liudeyuan43/AI-Game/refs/heads/main/downloads/AshenFront-1.7.0-Full.apk)**　·　[下载离线网页版](https://raw.githubusercontent.com/liudeyuan43/AI-Game/refs/heads/main/downloads/AshenFront-1.7.0.html)　·　**[提个玩法建议](https://github.com/liudeyuan43/AI-Game/issues/new?template=feedback.md)**　·　[报告故障](https://github.com/liudeyuan43/AI-Game/issues/new?template=bug.md)
 
-<img src="docs/release-home150.png" alt="末日余烬主菜单" width="30%"> <img src="docs/release-fight150.png" alt="第一波战斗" width="30%"> <img src="docs/release-gold.png" alt="夺回要塞后的传奇词条选择" width="30%">
+### 这次能遇见哪些异兽？
+
+打开「图鉴 → 异兽」，可以按类别查看 65 种异兽的动作、能力、首次登场波次和遭遇记录。普通怪的强化变体不单独计数。首次进入新版时，图鉴从当前进度开始记录。
+
+| 类别 | 数量 | 玩法 |
+| --- | ---: | --- |
+| 普通 | 30 | 留意沙蝎尾针、月耳兽跳扑和钳卫夹击 |
+| 特殊 | 15 | 趁水母治疗、蓝壁卫开盾前优先解决它们 |
+| 精英 | 10 | 观察甲王冲撞的预警线，绕开星核使的三连落星 |
+| 小首领 | 5 | 第 5、15、25 波各一名，第 35 波昼夜接力 |
+| 大首领 | 4 | 第 10、20、30、40 波各一名 |
+| 终极首领 | 1 | 与公主联手挑战三阶段星蚀女皇 |
+
+[![65 种异兽与首次登场波次](docs/atlas170.png)](docs/atlas170.png)
+
+**新开一局**时，点首页的「开局」切换六套装备。普通波跟随彩色箭头参加限时事件，完成后下一次闪避会触发大招。也可以在补给站加码，用额外风险换取武器升阶券。
 
 ## 想听听你打完第一局的感受
 
@@ -18,7 +33,7 @@
 
 ## 上手
 
-- 安卓 8.0 及以上，使用系统 WebView。已有官方 1.4.1 的玩家请直接覆盖安装，卸载会清除本地存档。也可以下载 HTML，用现代浏览器打开。两个版本的进度各自保存。
+- 安卓 8.0 及以上，使用系统 WebView。安装过旧版官方 APK 的玩家请直接覆盖安装，卸载会清除本地存档。也可以下载 HTML，用现代浏览器打开。两个版本的进度各自保存。
 - 拖动移动，点右下角闪避。电脑端用 WASD 和空格。每波开始自动存档。暂停菜单可切换音乐和音效，查看卡组、路线与据点。
 - 捡到好牌就试试联动。12 种武器可混搭近战和远程。每 5 波遇到首领，每 10 波迎战大首领。
 - 普通波跟着雷达上的金色菱形找要塞。圈内伤害为 2.5 倍，守住 10 秒后可选一个传奇词条，接下来 15 秒圈内伤害为 4 倍。红圈造成 3 次伤害或连续离圈超过 2 秒会中断。绿色十字是补给站。
@@ -53,9 +68,22 @@ APK 输出到项目根目录。首次构建在 `android/.signing/` 生成本地�
 | game.js、src.html | 主循环、战斗、商店与界面 |
 | campaign.js、terrain.js | 主线、剧情、地图与无尽模式 |
 | cards.js、fortress.js | 卡牌联动、要塞、传奇词条 |
+| bestiary.js、zoo.css | 异兽图鉴、出场表和战斗行为 |
+| encounters.js、visuals.js | 初始装备、限时事件、加码挑战和武器特效 |
 | motion/、strike.js、art/ | 角色动画、近战动作与美术资源 |
 | audio.js、audio/ | 音频混合与原创曲目，重新合成需 NumPy、SciPy 和 FFmpeg |
 | android/ | 离线 WebView 容器和构建脚本 |
+
+### 可选的动作资源构建
+
+仓库已包含所有 WebP 图集。修改模型后，可在装有 C++17 编译器与 libwebp 开发库的 Linux 系统中执行以下命令，再重新运行 build.py。
+
+```sh
+g++ -O3 -std=c++17 motion/render.cpp -lwebp -o /tmp/ashen-original
+/tmp/ashen-original
+g++ -O3 -std=c++17 motion/menagerie.cpp -lwebp -o /tmp/ashen-menagerie
+/tmp/ashen-menagerie
+```
 
 ## 许可
 

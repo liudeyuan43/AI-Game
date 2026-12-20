@@ -5,7 +5,7 @@ s=Path('art/title.svg').read_text()
 def data(m,b):return 'data:image/'+m+';base64,'+b64encode(b).decode()
 out=Path('game')
 out.mkdir(exist_ok=True)
-template=Path('src.html').read_text().replace('</style>',Path('cards.css').read_text()+Path('campaign.css').read_text()+Path('fortress.css').read_text()+'</style>')
+template=Path('src.html').read_text().replace('</style>',Path('cards.css').read_text()+Path('campaign.css').read_text()+Path('fortress.css').read_text()+Path('zoo.css').read_text()+'</style>')
 html=template.replace('@title',data('svg+xml',s.encode()))
 # Keep the portable file self-contained. The direct-play route loads only
 # the sprite sheet and engine up front, with other artwork fetched on demand.
@@ -17,18 +17,18 @@ for name in ('arenas','extra','ending','story','bg','npc','sheet'):
  html=html.replace('@'+name,data('webp',a))
  (out/(name+'.webp')).write_bytes(a)
  web=web.replace('@'+name,name+'.webp')
-for name in ('hero','bugs','boss','slash','eclipse'):
+for name in ('hero','bugs','boss','slash','eclipse','fauna','gates'):
  a=Path('motion/'+name+'.webp').read_bytes()
  html=html.replace('@'+name,data('webp',a))
  (out/(name+'-120.webp')).write_bytes(a)
  web=web.replace('@'+name,name+'-120.webp')
 code=Path('game.js').read_text().replace('// @motion',Path('motion/animation.js').read_text()).replace('// @cards',Path('cards.js').read_text())
-for part in ['campaign','terrain','strike','fortress','audio']:
+for part in ['campaign','terrain','strike','fortress','audio','visuals','encounters','bestiary']:
  code=code.replace('// @'+part,Path(part+'.js').read_text())
 samples={p.stem:b64encode(p.read_bytes()).decode('ascii') for p in sorted(Path('audio').glob('*.ogg'))}
 assert len(samples)==15
 code=code.replace('/* @soundbank */{}',json.dumps(samples,separators=(',',':')))
-(out/'engine-150.js').write_text('(function(){\n'+code+'\n})();')
-web=web.replace('<script>@code</script>','<script src="engine-150.js"></script>')
+(out/'engine-170.js').write_text('(function(){\n'+code+'\n})();')
+web=web.replace('<script>@code</script>','<script src="engine-170.js"></script>')
 (out/'play.html').write_text(web)
 (out/'index.html').write_text(html.replace('@code',code))

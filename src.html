@@ -143,13 +143,28 @@ header{top:3vh}footer{bottom:2.7vh}
 #avatar{width:36px}
 }
 @media(max-height:340px) and (orientation:landscape){#latin,footer{display:none}#stats{margin:.8em 0}}
+
+#stats #kits{font-size:1em;letter-spacing:.04em;color:#ffd489;border:1px solid #e49747;background:#211b1ce8;height:36px;padding:0 .85em;margin-left:auto}
+#stats{width:86%;gap:.65em;white-space:nowrap}
+.kits{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.kits button{min-height:98px;letter-spacing:0;flex-direction:column;padding:10px 3px;gap:7px;background:linear-gradient(130deg,#1d3045,#101625)}
+.kits .selected{border-color:#ffaf5e;background:linear-gradient(130deg,#563520,#171724)}
+.kits strong{font-size:1.34em;display:flex;align-items:center;gap:6px}
+.kits b{font-size:clamp(11px,2.9vw,14px)}
+@media(max-width:630px){.kits{grid-template-columns:1fr 1fr}#stats{width:100%}}
+@media(max-height:460px){.kits button{min-height:82px}#stats{margin:6px 0}#stats #kits{height:30px}}
+
+#risk,#forge{min-height:39px;font-size:.92em;letter-spacing:0;padding:5px 0}
+#risk.riskOff{color:#ffb895;border:1px solid #b47055;background:#361e20}
+#risk.riskOn{color:#fff;border:1px solid #ffc576;background:#9b3818}
+#forge{color:#91fff0;border:1px solid #20ceaf;background:#0c353c}
 </style></head><body>
 <div id="boot" role="status"><strong>末日余烬 · 正在加载</strong><small>如果一直停在这里，请用 Chrome 打开链接并允许 JavaScript。</small></div>
 <section id="home">
 <header><div id="avatar"><img id="sheet" src="@sheet"></div><div id="profile">刘德林<small id="rank"></small></div><div class="spacer"></div><div class="chip" id="money"></div><button class="sq" id="sound" aria-label="音效"></button><button class="sq" id="full" aria-label="全屏"></button></header>
 <div id="menu"><div id="latin"><i class="bars"></i>ASHEN FRONT</div><img id="title" src="@title" alt="末日余烬"><div id="stats"></div>
 <div id="actions"><button class="hot" id="start"></button><button id="shop"></button><button id="book"></button></div></div>
-<footer><i class="dot"></i><span id="saved">单机模式 · 本地存档</span><div class="spacer"></div>V 1.5.0</footer></section>
+<footer><i class="dot"></i><span id="saved">单机模式 · 本地存档</span><div class="spacer"></div>V 1.7.0</footer></section>
 <section id="arena" hidden><canvas id="world"></canvas><button class="sq" id="pause" aria-label="暂停"></button></section><div id="overlay" hidden></div><div id="toast" hidden></div>
-<div hidden><img id="extraMaps" src="@extra"><img id="arenas" src="@arenas"><img id="slashFrames" src="@slash"><img id="endFrames" src="@eclipse"><img id="heroFrames" src="@hero"><img id="mobFrames" src="@bugs"><img id="bossFrames" src="@boss"></div>
+<div hidden><img id="fauna" src="@fauna"><img id="gates" src="@gates"><img id="extraMaps" src="@extra"><img id="arenas" src="@arenas"><img id="slashFrames" src="@slash"><img id="endFrames" src="@eclipse"><img id="heroFrames" src="@hero"><img id="mobFrames" src="@bugs"><img id="bossFrames" src="@boss"></div>
 <script>@code</script></body></html>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="cn.ashenfront.survivor" android:versionCode="150" android:versionName="1.5.0">
+    package="cn.ashenfront.survivor" android:versionCode="170" android:versionName="1.7.0">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <application android:label="末日余烬" android:icon="@mipmap/launcher"
         android:theme="@style/Theme" android:hardwareAccelerated="true"

@@ -481,5 +481,5 @@ int main(int argc,char**){
   frame.reset(boss?128:64,1.72,d*TAU/12);enemy(i,k/12.);
   if(boss)lord.finish(k,d);else bugs.finish(i%4*12+k,i/4*12+d);
  }
- bugs.save("motion/bugs.webp");lord.save("motion/boss.webp");
+ bugs.save("motion/bugs.webp");lord.save("motion/boss.webp");return 0;
 }

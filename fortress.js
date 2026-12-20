@@ -42,7 +42,7 @@ function bonusPower(m,melee,crit){
  if((m===boss||m.elite)&&legendaryActive(5))multiplier+=2;
  if(streak>=30&&legendaryActive(6))multiplier+=1.8;
  if(legendaryActive(7)){
-  if(m.i!==11&&rnd()<.2)m.ice=Math.max(m.ice,.86);
+  if(m.i<55&&rnd()<.2)m.ice=Math.max(m.ice,.86);
   if(m.ice>0)multiplier+=3.5
  }
  if(legendaryActive(0)&&++a.hitCount%8===0)multiplier*=8;
@@ -170,7 +170,7 @@ function sectorGuide(){
  state='sectorGuide';
  const active=legendary.filter((_,i)=>legendaryActive(i));
  show(heading('据点与词条')+
-  '<div class="stationGuide"><b>◆  破晓要塞</b><p>金圈内伤害 +150%。普通波剩余至少 12 秒时，在圈内停留 1.25 秒开始挑战。躲开红圈和精英，累计守住 10 秒。红圈造成 3 次伤害或连续离圈超过 2 秒会中断，5 秒后可重试。</p><b>✚  星泉补给站</b><p>在绿圈内持续治疗，每波最多回复 30% 最大生命。</p><b>本局传奇词条 · '+active.length+'</b>'+
+  '<div class="stationGuide"><b>◆  破晓要塞</b><p>金圈内伤害 +150%。普通波剩余至少 12 秒时，在圈内停留 1.25 秒开始挑战。躲开红圈和精英，累计守住 10 秒。红圈造成 3 次伤害或连续离圈超过 2 秒会中断，5 秒后可重试。</p><b>✚  星泉补给站</b><p>在绿圈内持续治疗，每波最多回复 30% 最大生命。</p><b>✦ 限时事件</b><p>普通波跟随彩色箭头完成挑战，获得零件和一次大招。下一次闪避自动释放，持续 12 秒或到本波结束。可留到下波再用，携带期间不会出现新事件。跳过挑战不扣分。</p><b>本局传奇词条 · '+active.length+'</b>'+
  (active.length?active.map(([name,val,info])=>'<div><strong>'+name+'　'+val+'</strong><small>'+info+'</small></div>').join(''):'<p>首次夺回每张地图的要塞可选 1 项。主线获得的词条保留到本局结束，无尽每张地图另有 1 项临时词条。</p>')+'</div>','sectorPanel');
  on('close',()=>{state='run';pause()})
 }

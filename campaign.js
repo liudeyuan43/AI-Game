@@ -66,7 +66,7 @@ function campaignMarket(){
  return '<div class="scoreStatus" style="--accent:'+zones[next].accent+'"><span>'+(P.endless?'无尽 '+P.score:'救援 '+P.score+' / '+goal)+'　+'+(P.lastAward||0)+'</span><span>'+label+'</span></div>'
 }
 function makeWarden(){
- boss=addMob(11,W>H?113:0,W>H?0:-121);boss.final=true;boss.big=true;boss.z=163;
+ boss=addMob(64,W>H?113:0,W>H?0:-121);boss.final=true;boss.big=true;boss.z=163;
  boss.v=42;boss.hp=boss.max=2150000;boss.b=117;boss.phaseNo=1;
  boss.cast=1.7;boss.cd=.68;boss.shield=1.8;boss.timer=0;boss.aid=22;
 }

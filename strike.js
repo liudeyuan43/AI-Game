@@ -32,7 +32,7 @@ function stepSwing(dt){
    const theta=groundAngle(dx,dy)-s.angle,delta=Math.atan2(Math.sin(theta),Math.cos(theta));
    const margin=Math.min(.58,.095+m.z*.31/(d+1));
    if(delta>a+margin||delta<b-margin)continue;
-   s.struck.add(m);
+   s.struck.add(m);if(s.struck.size<=5)flare(8,m,39,s.c,s.angle-.84,.18);
    hit(m,46*s.power,s.c,true);
    if(bond(8))heal(.6);
    if(m!==boss){m.x+=dx*.24;m.y+=dy*.24;keepInside(m)}
