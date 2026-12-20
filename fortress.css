@@ -1,0 +1,31 @@
+.legends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.goldPanel{border-top-color:#ffcb62;background:linear-gradient(130deg,#28202a,#101523 62%)}
+.goldPanel .heading,.goldPanel b,.stationGuide b{color:#ffca73}
+.legendIntro{font-size:.98em}
+.legendCard{display:flex;justify-content:start;flex-direction:column;gap:.5em;overflow:hidden;background:radial-gradient(ellipse at top,#9d572866,transparent 69%),linear-gradient(140deg,#261b18,#131526);border:1px solid #ea9f50;padding:1.35em .85em}
+.legendCard:before{content:"";position:absolute;top:0;left:0;height:3px;width:100%;background:linear-gradient(90deg,#ab5b2d,#fff1a4,#ab5b2d)}
+.legendCard em{font:bold italic 2.1em system-ui;color:#ffdb75;text-shadow:0 3px 0 #974218}
+.legendCard small{font-size:.95em;color:#f7e7cf;line-height:1.45}
+.legendCard strong{font-size:1.15em}
+.medal{display:grid;place-items:center;width:3.2em;height:3.2em;border:1px solid #ffda73;transform:rotate(45deg);margin:.65em;color:#ffdd85;background:#cc741931;box-shadow:0 0 0 4px #ffc56316,inset 0 0 11px #ffb34242}
+.medal svg{width:2em;height:2em;transform:rotate(-45deg)}
+.stationGuide{display:grid;gap:.76em;line-height:1.62;font-size:1em}
+.stationGuide p{font-weight:500;color:#d4e1ed}
+.stationGuide b:nth-of-type(2){color:#73ffd4}
+.stationGuide div{display:flex;flex-direction:column;gap:.3em;border-left:3px solid #ffb449;background:#ffbf5711;padding:.7em}
+.stationGuide small{font-size:.94em}
+.center .row button{min-width:0;white-space:nowrap;padding:.68em .35em}
+@media(orientation:portrait){
+ .legends{grid-template-columns:1fr;gap:9px}
+ .legendCard{display:grid;grid-template-columns:3.4em 1fr auto;gap:.3em .85em;text-align:left;padding:1.1em .8em}
+ .medal{grid-row:1/3;width:2.4em;height:2.4em;margin:auto}
+ .medal svg{width:1.55em;height:1.55em}
+ .legendCard em{font-size:1.68em}
+ .legendCard small{grid-column:2/4}
+}
+@media(max-height:465px) and (orientation:landscape){
+ .legendCard{gap:.18em;padding:.7em .5em;font-size:13px}
+ .legendCard em{font-size:1.75em}
+ .medal{font-size:.78em}
+ .goldPanel{gap:.55em}
+}

@@ -1,0 +1,21 @@
+.journey{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.stop{aspect-ratio:1.48;background:linear-gradient(0deg,#070812fa,transparent) center/100% 100%,url(@arenas) center/201% 201%;display:flex;flex-direction:column;justify-content:end;padding:.67em;border:1px solid #334251;border-radius:5px;color:#fffbef;font-size:.95em;text-shadow:0 2px 5px black}
+.stop.here{border:2px solid var(--accent);color:var(--accent)}
+.photo.reunion{background-image:url(@ending);background-size:cover}
+.routeText{font-weight:500;font-size:.94em;line-height:1.6}
+.scoreStatus{display:flex;justify-content:space-between;gap:4px;color:var(--accent);font-size:.84em}
+@media(orientation:portrait){.journey{grid-template-columns:repeat(2,1fr)}.scoreStatus{font-size:.76em}}
+@media(max-height:440px) and (orientation:landscape){
+ .journey{font-size:12px}
+ .panel:has(.scoreStatus){gap:5px}
+ .panel:has(#route){gap:6px;font-size:13px}
+ .panel:has(#route) button{padding:.6em}
+}
+
+.stop.extra{background-image:linear-gradient(0deg,#070812fa,transparent),url(@extra)}
+.victory .words{line-height:1.48;gap:.75em}
+.victory .words b{color:#ffcb81}
+.victory .row button{padding:.7em .4em}
+.victory .row .hot{min-width:55%}
+@media(max-height:460px){.victory .words{gap:.48em}.victory .photo{width:min(100%,72vh)}}
+@media(orientation:portrait){.victory .photo{width:min(29vh,80%)}}

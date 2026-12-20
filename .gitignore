@@ -1,0 +1,14 @@
+android/.signing/
+*.p12
+*.jks
+*.keystore
+*.apk
+*.aab
+*.zip
+*.pem
+.env*
+local.properties
+__pycache__/
+game/
+scratch/
+.DS_Store

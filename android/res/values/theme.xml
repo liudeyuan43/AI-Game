@@ -1,0 +1,8 @@
+<resources>
+    <color name="sunset">#FF6923</color>
+    <style name="Theme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">#080E19</item>
+        <item name="android:colorAccent">@color/sunset</item>
+    </style>
+</resources>
