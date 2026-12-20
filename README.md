@@ -2,7 +2,7 @@
 
 一款用 AI 辅助开发的离线单机肉鸽。你扮演地球战士刘德林，深入蚀星营救公主。拖动走位，自动攻击，弹药无限。倒下后，带上晶核去刘德元的商店，再出发。
 
-**[下载安卓版 APK](https://github.com/liudeyuan43/AI-Game/releases/download/v1.5.0/AshenFront-1.5.0-Full.apk)**　·　[下载离线网页版](https://github.com/liudeyuan43/AI-Game/releases/download/v1.5.0/AshenFront-1.5.0.html)　·　**[提个玩法建议](https://github.com/liudeyuan43/AI-Game/issues/new?template=feedback.md)**　·　[报告故障](https://github.com/liudeyuan43/AI-Game/issues/new?template=bug.md)
+**[下载安卓版 APK](https://raw.githubusercontent.com/liudeyuan43/AI-Game/refs/heads/main/downloads/AshenFront-1.5.0-Full.apk)**　·　[下载离线网页版](https://raw.githubusercontent.com/liudeyuan43/AI-Game/refs/heads/main/downloads/AshenFront-1.5.0.html)　·　**[提个玩法建议](https://github.com/liudeyuan43/AI-Game/issues/new?template=feedback.md)**　·　[报告故障](https://github.com/liudeyuan43/AI-Game/issues/new?template=bug.md)
 
 <img src="docs/release-home150.png" alt="末日余烬主菜单" width="30%"> <img src="docs/release-fight150.png" alt="第一波战斗" width="30%"> <img src="docs/release-gold.png" alt="夺回要塞后的传奇词条选择" width="30%">
 
