@@ -35,7 +35,7 @@ function walkPlayer(x,y,v,dt){
 }
 function pointPlayer(target,dt){
  const a=aim?groundAngle(Math.cos(manualAngle()),Math.sin(manualAngle())):target?groundAngle(target.x-P.x,target.y-P.y):P.moving?P.lower:P.upper;
- P.upper=turn(P.upper,a,dt*23);
+ P.upper=turn(P.upper,swing?swing.angle:a,dt*12);
  P.face=Math.cos(P.upper)<0?-1:1
 }
 function walkMob(m,dx,dy,a,dt){
@@ -62,21 +62,123 @@ function feet(m){
  const player=m===P,z=player?58:m.z,air=airIDs.has(m.i),w=player?50:air?.82*z:1.22*z;
  ctx.drawImage(grounding,m.x-w*.5,m.y+z*.314-w*.25,w,w*.5)
 }
+// WebView can discard decoded WebPs and decode a multi-megapixel image again
+// when an enemy first enters the viewport. Pack the nonempty rectangles once.
+// One compact, immutable source per species, never a copy per spawned enemy.
+const packedMobs=[];
+let fallenSource;
+function retainSprites(){
+ for(let i=0;i<55;i++){
+  const [id,cell,col,row,n]=atlasData[i],source=$(id);
+  const rows=animationBounds[i],offsets=[];
+  let height=0,width=0;
+  for(const [x,y,right,bottom] of rows){
+   offsets.push(height);height+=bottom-y;width=Math.max(width,n*(right-x))
+  }
+  const img=document.createElement('canvas');img.width=width;img.height=height;
+  const g=img.getContext('2d',{willReadFrequently:true});if(!g)continue;
+  for(let d=0;d<n;d++){
+   const [x,y,right,bottom]=rows[d],w=right-x,h=bottom-y;
+   for(let f=0;f<n;f++)g.drawImage(source,(col+f)*cell+x,(row+d)*cell+y,w,h,f*w,offsets[d],w,h)
+  }
+  // Commit the source now rather than on the first frame of an attack.
+  g.getImageData(0,0,1,1);
+  packedMobs[i]={img,offsets}
+ }
+ const source=$('fallen'),saved=document.createElement('canvas');
+ saved.width=source.naturalWidth;saved.height=source.naturalHeight;
+ const g=saved.getContext('2d',{willReadFrequently:true});
+ if(g){g.drawImage(source,0,0);g.getImageData(0,0,1,1);fallenSource=saved}
+}
+// Prepare animation strips lazily at the current display density. One strip
+// holds one facing, so a new enemy never forces the whole sprite set to resize.
+const strips=new Map();
+let stripBytes=0,originX=0,originY=0;
+function troopPose(i,frame,facing,x,y,width,warm=false){
+ const [id,cell,col,row,n]=atlasData[i],side=Math.round(width*D*S);
+ if(side>180)return !warm&&pose($(id),cell,col+frame,row+facing,x,y,width);
+ const key=(i*16+facing)*256+side;
+ let strip=strips.get(key);
+ if(!strip){
+  const [x0,y0,x1,y1]=animationBounds[i][facing];
+  const r=side/cell,w=Math.ceil((x1-x0)*r),h=Math.ceil((y1-y0)*r);
+  const img=document.createElement('canvas');img.width=w*n;img.height=h;
+  const brush=img.getContext('2d'),packed=packedMobs[i],source=packed?.img||$(id);
+  for(let f=0;f<n;f++){
+   brush.drawImage(source,packed?f*(x1-x0):(col+f)*cell+x0,packed?packed.offsets[facing]:(row+facing)*cell+y0,x1-x0,y1-y0,f*w,0,w,h)
+  }
+  strip={img,w,h,ox:Math.round((x0-cell*.5)*r),oy:Math.round((y0-cell*.5)*r)};
+  stripBytes+=img.width*img.height*4;
+  while(stripBytes>20*1024*1024&&strips.size){
+   const first=strips.keys().next().value,old=strips.get(first).img;
+   stripBytes-=old.width*old.height*4;strips.delete(first)
+  }
+  strips.set(key,strip)
+ }
+ if(warm)return;
+ const {img,w,h,ox,oy}=strip;
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.drawImage(img,frame*w,0,w,h,Math.round(x*D*S+originX)+ox,Math.round(y*D*S+originY)+oy,w,h);
+ ctx.setTransform(D*S,0,0,D*S,originX,originY)
+}
+// A large decoded atlas can force the WebView to flush other pending draws.
+// Retain only the active facing/animation row, at source resolution.
+const poseRows=new Map();
+let rowBytes=0;
+function rowTexture(atlas,size,row){
+ const key=atlas.id+'|'+size+'|'+row;
+ let image=poseRows.get(key);
+ if(image){poseRows.delete(key);poseRows.set(key,image);return image}
+ image=document.createElement('canvas');
+ image.width=atlas.naturalWidth;image.height=size;
+ const source=atlas.id==='fallen'&&fallenSource?fallenSource:atlas;
+ image.getContext('2d').drawImage(source,0,size*row,image.width,size,0,0,image.width,size);
+ rowBytes+=image.width*size*4;
+ while(rowBytes>14*1024*1024&&poseRows.size){
+  const k=poseRows.keys().next().value,d=poseRows.get(k);
+  rowBytes-=d.width*d.height*4;poseRows.delete(k)
+ }
+ poseRows.set(key,image);return image
+}
 function pose(atlas,size,col,row,x,y,width){
- ctx.drawImage(atlas,size*col,size*row,size,size,x-width*.5,y-width*.5,width,width)
+ const img=rowTexture(atlas,size,row);
+ ctx.drawImage(img,size*col,0,size,size,x-width*.5,y-width*.5,width,width)
 }
 function rangerBody(x,y){
  const l=facing(P.lower,16),u=facing(P.upper,32);
  const f=P.moving?Math.floor(P.walk*16):16;
  const breath=P.moving?-1.52*Math.cos(f*TAU/8+.35):Math.sin(t*3.7)*.84;
- const kick=P.kick*2.8;
  pose(heroAtlas,96,f,l,x,y,58*1.55);
- if(swing)return drawSwing(x,y+breath);
- pose(heroAtlas,96,8*(u%2)+Math.floor(t*12)%8,16+(u>>1),x-Math.cos(P.upper)*kick,y+breath-Math.sin(P.upper)*kick*.56-(P.dashing>0?-.5:0),58*1.55);
- if(P.kick>.52){
-  const muzzleX=x+Math.cos(P.upper)*36-Math.sin(P.upper)*5;
-  const muzzleY=y+breath-12+(Math.sin(P.upper)*36+Math.cos(P.upper)*5)*.56;
-  circle(muzzleX,muzzleY,6*P.kick,'#ffad3755');circle(muzzleX,muzzleY,3*P.kick,'#ffe993')
+ wield(x,y+breath)
+}
+// Prepare the first upload of each large texture outside the attack loop.
+// Display only a small crop, then clear it before drawing the playable frame.
+const warmSprites=new Set();
+function warmParty(){
+ // Populate the same caches used by the renderer before starting the frame clock.
+ if(!P?.guns)return;
+ rowTexture(heroAtlas,96,facing(P.lower,16));
+ rowTexture($('gripAtlas'),112,P.role*2+(facing(P.upper,32)>>4));
+ for(let i=0;i<Math.min(P.guns.length,2);i++){
+  const g=P.guns[i];handBadge(g,i);compactModel(g.i,rankOf(g.i))
+ }
+ if(P.ally){
+  spiritImage(P.ally.id);
+  for(const g of P.ally.guns)compactModel(g.i,rankOf(g.i),true)
+ }
+ for(let i=P.role*2;i<P.role*2+2;i++)skillImage(i,Math.floor(i/4));
+ for(const m of mobs){
+  if(m.i>=55||Math.abs(m.x-cameraX)>W/S*.5+m.z||Math.abs(m.y-cameraY)>H/S*.5+m.z)continue;
+  const n=m.i<11?12:8;
+  troopPose(m.i,0,facing(m.heading,n),0,0,m.z*(m.i<11?1.72*(scaleByKind[m.i]||1):1.78),true)
+ }
+}
+function prepareSprites(){
+ const sources=[$('talents')];
+ if(wave%5===0||P.final)sources.push($('gates'),$('fallboss'),$('dominion'));
+ for(const source of sources){
+  if(warmSprites.has(source))continue;
+  ctx.drawImage(source,0,0,64,64,0,0,64,64);warmSprites.add(source)
  }
 }
 function alienBody(m){
@@ -86,9 +188,12 @@ function alienBody(m){
  const lunge=m.wind>0?-.1*(1-m.wind/.68):m.charge>0?.07:0;
  const offset=(lunge-recoil)*z;
  const px=x+Math.cos(m.heading)*offset,py=y-lift+Math.sin(m.heading)*offset*.56;
- if(i>=11&&i<=62){
+ if(i>=11){
   const [id,size,col,row]=atlasData[i],push=m.action>0?.085*Math.sin(m.action*PI/.28):0;
-  pose($(id),size,col+Math.floor(m.phase*8),row+facing(m.heading,8),px+z*push*Math.cos(m.heading),py+z*push*.56*Math.sin(m.heading),z*1.78);return
+  const xx=px+z*push*Math.cos(m.heading),yy=py+z*push*.56*Math.sin(m.heading),step=Math.floor(m.phase*8),dir=facing(m.heading,8);
+  if(i>=55)pose($(id),size,col+step,row+dir,xx,yy,z*2.04);
+  else troopPose(i,step,dir,xx,yy,z*1.78);
+  return
  }
  const span=z*(scaleByKind[i]||1)*1.72;
  if(m.final){
@@ -97,14 +202,14 @@ function alienBody(m){
   return
  }
  if(i===63)pose(bossAtlas,128,f,d,px,py,span);
- else pose(mobAtlas,64,(i%4)*12+f,Math.floor(i/4)*12+d,px,py,span)
+ else troopPose(i,f,d,px,py,span)
 }
 
 // Check nearby creatures only. Frozen bodies and charging enemies hold their line.
 // A light sideways bias keeps a pursuing pack from collapsing into a single sprite.
-const occupied=new Map();
+const occupied=new Map(),buckets=[];
 function spreadPack(dt){
- occupied.clear();
+ for(const b of occupied.values()){b.length=0;buckets.push(b)}occupied.clear();
  for(const m of mobs){
   if(m.hp<=0)continue;
   const col=Math.floor(m.x/72),row=Math.floor(m.y/72);
@@ -129,7 +234,7 @@ function spreadPack(dt){
    }
   }
   let batch=occupied.get(key);
-  if(!batch)occupied.set(key,batch=[]);
+  if(!batch)occupied.set(key,batch=buckets.pop()||[]);
   batch.push(m)
  }
 }

@@ -36,3 +36,9 @@
 }
 
 @media(max-width:430px){#tabs{font-size:11px;gap:3px}#tabs button{padding:.75em .1em;white-space:nowrap}}
+.dualTop{display:flex;align-items:center;gap:9px}.dualTop button{flex:1}.dualResult{border:1px solid #aa854c;text-align:center;line-height:1.5;padding:12px 6px;background:#32291f;color:#fff0d3;border-radius:6px}.dualResult b{color:#ffd57a}
+.dualDeck{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dualDeck button{min-width:0;flex-direction:column;gap:3px;padding:8px 2px;font-size:14px;background:radial-gradient(ellipse at top,#344560,#0e1623);border:1px solid #3b4b60;color:var(--ink)}.dualDeck svg{width:26px;height:26px}.dualDeck button.chosen{border-color:var(--ink);box-shadow:inset 0 0 10px #fef2ad40}.dualDeck small{font-size:11px}
+.dualDeck{grid-template-columns:repeat(4,minmax(0,1fr));overflow:auto;min-height:110px;max-height:47vh;flex:1}
+.dualDeck button{font-size:12px;gap:1px;min-height:66px}.dualDeck button svg{width:21px;height:21px}
+.dualTop,.dualResult{flex:none}.dualTop button{font-size:13px;padding:8px}
+.cardEmpty{grid-column:1/-1;display:grid;place-items:center;text-align:center;gap:10px;padding:24px 12px;color:#b3cee6}.cardEmpty svg{width:38px;height:38px;color:#71d7da}.dualDeck{align-content:start}

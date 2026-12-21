@@ -64,28 +64,84 @@ const groupOf=i=>i<30?0:i<45?1:i<55?2:i<60?3:i<64?4:5;
 const airIDs=new Set([4,8,15,18,23,27,30,33,34,36,37,42,43,44,46,50,52,54,56,58,59,61,64]);
 const catalog=()=>meta.beasts||(meta.beasts=[]);
 let wild=[],rare=[],champions=[],marks=[],discoverSave=0;
+// Four disjoint main habitats. Species IDs stay stable for existing collections.
+// Endless arenas recombine selected species into new themed groups.
+const populations=[
+ [[0,1,11,12,2,13,14,21],[32,35,41],[45,46]],
+ [[20,6,15,4,23,24,25],[30,31,34,36],[47,51]],
+ [[5,8,16,17,3,7,26],[38,39,40],[48,50,53]],
+ [[18,22,27,29,9,10,19,28],[33,37,42,43,44],[49,52,54]],
+ [[6,11,8,12,15,26],[31,36,38,41],[45,48,51]],
+ [[6,15,20,23,24,27],[30,34,36,37],[46,51]],
+ [[2,9,13,14,18,22,28],[31,32,35,42],[45,49,53]],
+ [[3,7,16,17,25,26,29],[33,38,39,40],[47,48,50]]
+];
+const winds=[
+ ['流星雨','远程增伤 12%，小怪移速 +6%'],
+ ['炽热地壳','近战增伤 18%，精英生命 +10%'],
+ ['极光','闪避冷却少 0.35 秒，特殊怪增多'],
+ ['双生潮','普通怪更多，生命降低 16%'],
+ ['低重力','移速 +12%，小怪移速 +8%'],
+ ['雷暴','暴击率 +8%，小怪生命 +7%']
+];
+function beginJourney(){
+ const prev=meta.lastWind;
+ P.weather=shuffle([0,1,2,3,4,5]);
+ if(P.weather[0]===prev)[P.weather[0],P.weather[1]]=[P.weather[1],P.weather[0]];
+ meta.lastWind=P.weather[0];
+ P.lead=pick([0,1,11,12].filter(i=>i!==meta.lastLead));meta.lastLead=P.lead;
+ P.seed=Math.floor(rand(9999999))
+}
 function populateZone(){
- wild=[];rare=[];champions=[];marks=[];hazes=[];
- for(let i=0;i<55;i++){
-  if(!P.endless&&debut[i]>wave)continue;
-  const pool=i<30?wild:i<45?rare:champions;
-  pool.push(i);
-  if(!P.endless&&debut[i]===wave)marks.push(i);
-  if(P.endless?i%8===P.location:Math.floor((debut[i]-1)/10)===P.location)pool.push(i,i)
+ marks=[];hazes=[];
+ const lap=Math.floor((wave-1)/10),step=(wave-1)%10;
+ const id=P.location,sector=(P.endless?'e':'m')+lap+'-'+id;
+ if(!P.weather)beginJourney();
+ if(P.habitat?.sector!==sector){
+  const orders=populations[id].map(row=>shuffle(row.slice()));
+  const first=orders[0];
+  if(!id&&!P.endless){
+   first.splice(first.indexOf(P.lead),1);first.unshift(P.lead);
+   for(const i of [1,2])if(![0,1,11,12].includes(first[i])){
+    const j=first.findIndex((k,j)=>j>i&&[0,1,11,12].includes(k));
+    [first[i],first[j]]=[first[j],first[i]]
+   }
+  }
+  P.habitat={sector,orders,wind:P.weather[(lap+(P.endless?2:0))%6]}
+ }
+ const {orders,wind}=P.habitat;P.wind=wind;
+ const all=P.endless||id===4;
+ const spawnAt=(k,j)=>k===0?Math.max(0,j-2):k===1?1+j:2+3*j;
+ const groups=orders.map((row,k)=>row.filter((i,j)=>{
+  const start=spawnAt(k,j);
+  if(!all&&start===step)marks.push(i);
+  return all||start<=step
+ }));
+ const lead=groups[0][(step+(step?P.seed:0))%groups[0].length];
+ wild=[...groups[0],lead,lead];rare=groups[1];champions=groups[2];
+ P.foremost=lead;
+}
+function climate(){
+ const [n,d]=winds[P.wind??0];
+ return '<small>本区 · '+n+'　'+d+'<br>主要敌人 · '+[...new Set(wild)].map(i=>enemies[i][0]).join('、')+'</small>'
+}
+function zoneArrival(){
+ if(!P.final&&wave%10===1){
+  const [name,desc]=winds[P.wind];
+  toast(zone.name+' · '+name+'　'+desc)
  }
 }
 function expedition(){
  if(discoverSave){save();discoverSave=0}
  for(const i of marks){
-  if(i===0)continue;
+  if(i===P.foremost)continue;
   const m=addMob(i,undefined,undefined,149+i%3*29);
   if(i>=45)m.cd=.75
  }
 }
 function gateID(){return wave%10===0?60+(Math.floor(wave/10)-1)%4:55+Math.floor((wave-1)/10)%(P.endless?5:4)}
 function specimen(i){
- if(i===64)return ['endFrames',144,0,0,12];
- if(i===63)return ['bossFrames',128,0,0,12];
+ if(i>=55)return ['gates',136,(i-55)%4*8,Math.floor((i-55)/4)*8,8];
  if(i<11)return ['mobFrames',64,i%4*12,Math.floor(i/4)*12,12];
  const gate=i>=55,j=i-(gate?55:11),cols=gate?4:6;
  return [gate?'gates':'fauna',gate?100:52,j%cols*8,Math.floor(j/cols)*8,8]
@@ -99,7 +155,7 @@ function collection(k=0){
  '<div class="beastTabs">'+classes.map((name,i)=>btn('species'+i,name,k===i?'hot':'')).join('')+'</div>'+
  '<small>'+classes[k]+' · '+list.length+' 种　主线首次出场波次</small><div class="list specimens">'+list.map(i=>{
   const seen=found.includes(i);
-  return '<div class="specimen"><canvas width="136" height="136" data-mon="'+i+'"></canvas><div><strong>'+enemies[i][0]+'</strong> <em>'+(seen?'已遭遇':'未遇见')+'</em><small>'+enemies[i][1]+'</small><small class="where">'+(i===64?'最终战':i===59?'第 35 波 · 接力':'第 '+debut[i]+' 波')+'</small></div></div>'
+  return '<div class="specimen"><canvas width="136" height="136" data-mon="'+i+'"></canvas><div><strong>'+enemies[i][0]+'</strong> <em>'+(seen?'已遭遇':'未遇见')+'</em><small>'+enemies[i][1]+'</small><small class="where">'+(i<55?zones[populations.findIndex(row=>row.some(g=>g.includes(i)))].name:i===64?'最终战':i===59?'第 35 波 · 接力':'第 '+debut[i]+' 波')+'</small></div></div>'
  }).join('')+'</div>','zoo');
  classes.forEach((_,n)=>on('species'+n,()=>collection(n)));
  on('close',()=>book());
@@ -115,6 +171,7 @@ function collection(k=0){
     const r=node.getBoundingClientRect();if(r.bottom<box.top||r.top>box.bottom)continue;
     let [id,size,x,y,count]=atlasData[+node.dataset.mon],g=node.getContext('2d');
     g.clearRect(0,0,136,136);
+    if(+node.dataset.mon>=55){const j=+node.dataset.mon-55;g.drawImage($("dominion"),j%2*512+105,Math.floor(j/2)*307+3,302,302,0,0,136,136);continue}
     g.drawImage($(id),size*(x+frame%count),size*(y+Math.round(count*.36)),size,size,-13,-13,162,162)
    }
   }
@@ -133,7 +190,11 @@ function resolveFields(dt){
   if(q.life>0)continue;
   let inside=dist(q,P)<q.r;
   if(inside&&P.inv<=0){
+   const before=P.hp;
    hurt(q.n,q.kind==='ice');
+   if(q.kind==='sear'&&P.hp<before){
+    scorch=3.5;effect('text',P.x,P.y-52,'#ff9975',1.2,'灼伤 · 回复降低')
+   }
    if(q.kind==='drain'&&q.host&&q.host.hp>0)q.host.hp=Math.min(q.host.max,q.host.hp+q.n*3)
   }
   effect('ring',q.x,q.y,q.kind==='ice'?'#9ceeff':'#ff7155',.27,q.r)
@@ -268,4 +329,40 @@ function speciesStep(m,dt,d,a,v){
  m.x+=Math.cos(theta)*speed*dt;m.y+=Math.sin(theta)*speed*dt;
  walkMob(m,m.x-x,m.y-y,groundAngle(Math.cos(theta),Math.sin(theta)),dt);
  if(i<55&&d>Math.hypot(W,H)/S+155){const q=chooseSpawn(292,m.z);m.x=q.x;m.y=q.y}
+}
+const sovereign=['#ff5739','#43c8ff','#ffa131','#ffdc74','#baa0ff','#ff8540','#49ffae','#ff461f','#ff1762','#f572ff'];
+function royalAura(m){
+ const c=sovereign[m.i-55],r=m.z*.59,n=m.big?12:6;
+ ctx.save();ctx.translate(m.x,m.y+m.z*.21);ctx.scale(1,.54);
+ light(ctx,0,0,r*1.62,c+'82');circle(0,0,r,c+'6c',1.7);
+ ctx.rotate(t*.42);
+ for(let j=0;j<n;j++){
+  ctx.rotate(TAU/n);const u=r*(1.03+.09*Math.sin(3*t+j));
+  facet(c+'86',r*.9,-5,u+10,0,r*.9,5,r*.94,0);
+  line(r*.80,0,r*.93,0,'#fffcca',1.7)
+ }
+ ctx.restore();
+ ctx.save();ctx.translate(m.x,m.y-m.z*.1);
+ const k=m.big?7:4;
+ for(let j=0;j<k;j++){
+  let a=PI+(j+.5)*PI/k,z=r*(1.01+.05*Math.cos(t*2+j));
+  ctx.save();ctx.rotate(a);
+  facet(c+'91',z*.67,-5,z*(m.big?1.32:1.11),0,z*.67,5);
+  line(z*.76,0,z*1.08,0,'#ffffea',1.5);ctx.restore()
+ }
+ ctx.restore()
+}
+function bossBanner(){
+ if(!boss||boss.hp<=0||boss.arrival==null)return;
+ const u=t-boss.arrival;
+ if(u<0||u>2.25)return;
+ const j=boss.i-55,c=sovereign[j],w=Math.min(W*.93,450),h=Math.min(H*.145,w*.33),x=(W-w)*.5,y=Math.max(86,$('pause').offsetTop+83);
+ ctx.save();ctx.globalAlpha=clamp(Math.min(u*6,(2.25-u)*3),0,1);
+ ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ ctx.drawImage($('dominion'),j%2*512+1,Math.floor(j/2)*307+3,509,301,x,y-h*.24,w*.71,h*1.44);
+ const grad=ctx.createLinearGradient(x,0,x+w,0);grad.addColorStop(0,'#070a13a0');grad.addColorStop(.28,'transparent');grad.addColorStop(.66,'#090a14');grad.addColorStop(1,'#1a101e');
+ rect(x,y,w,h,grad);rect(x,y,w,2,c);rect(x,y+h-2,w,2,c);
+ text(j===9?'终 焉 降 临':boss.big?'领 主 降 临':'首 领 入 侵',x+w*.775,y+h*.34,Math.min(13,h*.19),c);
+ text(enemies[boss.i][0],x+w*.775,y+h*.73,Math.min(23,h*.29,w*.061),'#fff1d6');
+ ctx.restore()
 }

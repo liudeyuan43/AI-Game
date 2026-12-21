@@ -126,6 +126,7 @@ void species(int i,double p){
  case 62:legsN(3,.381,berry);poly(c,{.294,.259,.21},red);for(int j=-2;j<3;j++){V q=c+V{.246+.1*sn(p+j*.15),j*.201,.35-.098*abs(j)+.05*co(p+j*.24)};claw(c,q-X*.17-Z*.053,q,.127,0x822339,orange);face(q,j?red:gold,fire,j?.112:.157);}wings(c,2,0xaa3346,.53);break;
  }
 }
+#ifndef FALL_POSE
 int main(){
  Atlas fauna(52,48,64),gates(100,32,16);
  for(int i=11;i<63;i++)for(int d=0;d<8;d++)for(int f=0;f<8;f++){
@@ -135,3 +136,4 @@ int main(){
  }
  fauna.save("motion/fauna.webp");gates.save("motion/gates.webp");
 }
+#endif

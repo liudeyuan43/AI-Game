@@ -1,6 +1,6 @@
 const goal=19000;
 const routes=[
- '公主从蚀星发来断断续续的求救声。刘德林降落在废弃空港，跟着她留下的信标寻找地下入口。',
+ '地球联盟派出五人小队营救公主。刘俊鹏锁定空港，吴楠打开闸门，李东辉解读星图，张宏志唤醒信标。队长刘德林听见了公主的暗号。',
  '击穿停机坪下的闸门后，刘德林听见晶石在唱歌。那是公主在客厅教他跳舞时放的曲子。',
  '隧道尽头是还在跳动的星核。公主把自己的定位藏进心跳里，正从囚室内解除王座的封印。',
  '星库里存着几千张虚假航线。刘德元从地球发来一串坐标：“德林，找那盏你每天回家都会先看的灯。”',
@@ -125,7 +125,7 @@ function wardenAI(m,dt,a){
 
 function ending(){
  if(state==='choice'||state==='end')return;
- cleared=wave;earned+=100;
+ salvage();cleared=wave;earned+=100;
  P.prize=reward();
  meta.money+=P.prize;meta.wins=(meta.wins||0)+1;
  meta.runs++;meta.best=Math.max(meta.best,wave);meta.total+=kills;
@@ -135,11 +135,11 @@ function ending(){
 }
 function victoryChoice(){
  state='choice';
- show('<div class="memory"><div class="photo reunion"></div><div class="words"><small>蚀星救援　/　通关 '+missionClock()+'　·　已存入 '+gem(P.prize)+'</small><h2>两声敲门</h2><p>女皇倒下后，王座背后传来两声轻响。刘德林也敲了两下，公主从里面推开了门。</p><p>“这回轮到我来陪你了。”她抱住他。耳机里传来刘德元的声音：“两位，早饭快凉了。”</p><b>是否进入无尽模式？</b><small>保留等级、武器、卡牌和遗物，满血迎战。通关奖励已经到账。</small><div class="row">'+btn('return','结算回家')+btn('endless','进入无尽模式','hot')+'</div></div></div>','story victory');
+ show('<div class="memory"><div class="photo reunion"></div><div class="words">'+(P.redDrop!=null?'<b>神器入库 · '+vows[P.role][P.redDrop+2]+'</b>':'')+'<small>'+actor()[0]+' 领队　/　通关 '+missionClock()+'　·　已存入 '+gem(P.prize)+'　'+purse('+'+(P.income||0))+'</small><h2>两声敲门</h2><p>小队会合后，王座背后传来两声轻响。刘德林也敲了两下，公主从里面推开了门。</p><p>“这回轮到我来陪你了。”她抱住他。耳机里传来刘德元的声音：“两位，早饭快凉了。”</p><b>是否进入无尽模式？</b><small>保留等级、武器、卡牌和遗物，满血迎战。通关奖励已经到账。</small><div class="row">'+btn('return','结算回家')+btn('endless','进入无尽模式','hot')+'</div></div></div>','story victory');
  on('return',()=>{
   if(state!=='choice')return;
   delete meta.run;save();state='end';
-  show('<small>刘德林与公主平安返航</small><h2>蚀星救援完成</h2><p>'+P.score+' 分　·　'+kills+' 击杀</p><p>'+missionClock()+'　·　已获得 '+gem(P.prize)+'</p>'+btn('backHome','返回主页','hot')+btn('again','再次出发'),'center');
+  show('<small>救援小队与公主平安返航</small><h2>蚀星救援完成</h2><p>'+P.score+' 分　·　'+kills+' 击杀</p><p>'+missionClock()+'　·　已获得 '+gem(P.prize)+'</p>'+btn('backHome','返回主页','hot')+btn('again','再次出发'),'center');
   on('backHome',home);on('again',startRun)
  });
  on('endless',()=>{

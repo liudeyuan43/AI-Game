@@ -61,9 +61,9 @@ function strikeFeedback(m,n,crit,melee,c){
   nextBossNumber=t+.088
  }else{
   if(t<nextNumber)return;
-  nextNumber=t+(big?.057:.036)
+  nextNumber=t+(quality===2?.086:big?.057:.045)
  }
- if(hitLabels.length>=15)hitLabels.shift();
+ if(hitLabels.length>=(quality===2?7:13))hitLabels.shift();
  const lane=outpost.shots++%5-2;
  const val=Math.round(n);
  hitLabels.push({x:m.x+lane*10,y:m.y-m.z*.48-5-Math.abs(lane)*8,n:String(val).replace(/\B(?=(\d{3})+(?!\d))/g,','),crit,big,c,
@@ -79,7 +79,7 @@ function numbers(){
   ctx.scale(k,k);
   if(l.big||l.crit)ctx.transform(1,0,-.15,1,0,0);
   const size=l.big?22:l.crit?17:13;
-  if(l.big){
+  if(l.big&&quality<2){
    ctx.textAlign='center';ctx.font='1000 22px system-ui,sans-serif';ctx.lineWidth=5;ctx.lineJoin='round';
    ctx.strokeStyle='#4b130d';ctx.strokeText(l.n,0,2);ctx.fillStyle='#ff681d';ctx.fillText(l.n,0,2)
   }
@@ -100,7 +100,7 @@ function chooseLegend(){
   }).join('')+'</div><small>'+desc+'。位置加成仅在要塞圈内有效。</small>','goldPanel');
  ids.forEach((id,i)=>on('gold'+i,()=>{
   if(state!=='legend')return;
-  if(P.endless)P.rental=id;else P.legends.push(id);
+  logItem('legends',id);if(P.endless)P.rental=id;else P.legends.push(id);
   // Grant the perk only once even if the OS closes the game during this wave.
   if(meta.run&&meta.run.stage==='wave'&&meta.run.P.sector===P.sector){
    Object.assign(meta.run.P,{legends:P.legends.slice(),rental:P.rental,captured:true});save()
@@ -132,7 +132,7 @@ function outpostTick(dt){
  a.flash=Math.max(0,a.flash-dt);a.burst=Math.max(0,a.burst-dt);a.cool=Math.max(0,a.cool-dt);
  if(b.inside&&b.reserve>0&&P.hp<P.max&&t>=b.healAt){
   const h=Math.min(b.reserve,P.max-P.hp,P.max*.05);
-  heal(h);b.reserve-=h;if(b.reserve<.001)b.reserve=0;
+  heal(h,true);b.reserve-=h;if(b.reserve<.001)b.reserve=0;
   b.healAt=t+.46;effect('text',P.x,P.y-38,'#67ffc1',.5,'+'+Math.ceil(h));beep(425,.11,'sine',.048,742)
  }
  for(let q of trialRings){
@@ -220,7 +220,7 @@ function paintSites(){
   ctx.save();ctx.translate(s.x,s.y);
   circle(0,0,r,col+(s.inside?'18':'09'));
   circle(0,0,r,col+'44',7+1.4*Math.sin(t*5));circle(0,0,r,col,1.65);
-  for(let i=0;i<4;i++){
+  if(!compactBattle)for(let i=0;i<4;i++){
    const rot=i*PI*.5+t*(s.inside?1.09:.39);
    ctx.beginPath();ctx.arc(0,0,r-7,rot,rot+.56);ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.stroke();
    const a=(i+.5)*PI*.5,x=Math.cos(a)*(r+3),y=Math.sin(a)*(r+3);
@@ -234,7 +234,8 @@ function paintSites(){
   let label=med?(disabled?'补给耗尽':'星泉 · 回复生命'):s.burst>0?'要塞 · 伤害 ×4':'要塞 · 伤害 ×2.5';
   const w=med?114:137;
   const labelY=H/2+(s.y-cameraY-r-38)*S,labelX=W/2+(s.x-cameraX)*S;
-  if(!s.inside&&!s.hold&&labelY>(boss?100:65)&&labelX>w*S/2&&labelX<W-w*S/2){
+  const covered=[skillPos(),passivePos(),dashPos()].some(([x,y])=>Math.abs(labelX-x)<w*S/2+34&&Math.abs(labelY+13*S-y)<38+13*S);
+  if(!covered&&!s.inside&&!s.hold&&labelY>(boss?100:65)&&labelX>w*S/2&&labelX<W-w*S/2){
    rect(-w/2,-r-38,w,26,'#060d19ea');rect(-w/2,-r-38,3,26,col);
    text(label,0,-r-20,14,col)
   }

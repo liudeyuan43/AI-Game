@@ -20,6 +20,9 @@ public final class GameActivity extends Activity {
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.preferredRefreshRate = 60f;
+        getWindow().setAttributes(window);
         game = new WebView(this);
         game.setBackgroundColor(0xff080e19);
         game.setVerticalScrollBarEnabled(false);

@@ -18,7 +18,6 @@ for file in set(re.findall(r'(?:src="|url\()([a-z0-9.\-]+)',html)):
         code=(source/file).read_text()
         code=code.replace('请重新加载，或用 Chrome 打开游戏链接。','请重新加载，或重启游戏。')
         code=code.replace('拖动或 WASD 移动，空格闪避。','拖动移动，点右下角闪避。')
-        code=code.replace('连斩进入狂热。</small>', '连斩进入狂热。<br>每波开始自动存档，撤离结算会结束本局。</small>')
         (output/file).write_text(code)
     else:
         shutil.copyfile(source/file, output/file)

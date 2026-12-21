@@ -2,3 +2,5 @@
 3ac606e18c38ef02bc53e81df8d86246937ceec1e1c2dee7f0cfa93c75229807  AshenFront-1.7.0-Full.apk
 f44d13f4519dcfb961d43fbe8655b2672e5efde571b94b9db261ed0c464ad2da  AshenFront-1.5.0.html
 8ad20c2141d8fe4017e20fe70e19bcbe9c878d0655c4162ef6ac298a6b220f7d  AshenFront-1.7.0.html
+9a8ad94c24437afa64a254a9438b0ea9bed2ee68a85153b7f644a73c98be0680  AshenFront-1.10.0-Full.apk
+e222d80ef1def3db07ddb7fa982b28f92bd5bcea9cd42e5f2326e7d7aa9cd11f  AshenFront-1.10.0.html

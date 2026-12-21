@@ -6,12 +6,6 @@ const kits=[
  ['穿星',5,10,'拉怪成排，一击贯穿'],
  ['铁翼',6,9,'僚机追击，重锤解围']
 ];
-function armory(){
- state='armory';
- show(heading('开局装备')+'<div class="kits">'+kits.map(([name,i,j,desc],k)=>btn('kit'+k,
- '<strong style="color:'+weapons[i][3]+'">'+icon(weapons[i][2])+name+'</strong><b>'+weapons[i][0]+' · '+weapons[j][0]+'</b><small>'+desc+'</small>',k===(meta.kit||0)?'selected':'')).join('')+'</div><small>选择一套直接装备，下次开局也会保留你的选择。</small>');
- on('close',home);kits.forEach((_,k)=>on('kit'+k,()=>{meta.kit=k;save();home()}))
-}
 const trials=['依次触碰星晶','击破紫冠猎物','追上流星','跟随蓝圈'];
 const powers=['万雷齐鸣','熔星雨','冰川脉冲','棱镜风暴'];
 const skillHues=['#67edff','#ffa458','#93caff','#ff96dc'];
@@ -48,9 +42,10 @@ function launchEvent(e){
  sfx('reward',.24,.1,1.45)
 }
 function claimEvent(e){
- e.done=true;e.active=false;e.points=[];parts+=16+wave;
+ if(logItem('events',e.type))save();
+ e.done=true;e.active=false;e.points=[];const bonus=supply(6+Math.floor(wave*.55));parts+=bonus;
  P.charge=e.prize;
- toast('零件 +'+(16+wave)+' · 闪避释放「'+powers[P.charge]+'」');
+ toast('零件 +'+bonus+' · 闪避释放「'+powers[P.charge]+'」');
  sfx('reward',.58);effect('ring',P.x,P.y,skillHues[P.charge],.45,149)
 }
 function releasePower(){
@@ -121,7 +116,7 @@ function trialTick(dt){
 }
 function paintTrial(){
  const e=eventRun;
- if(!e.active||outpost.hold)return;
+ if(!e.active||outpost.hold||!e.points.length)return;
  for(const [j,q] of e.points.entries()){
   if(e.type!==1&&j>0)continue;
   const color=e.type===1?'#f396ff':'#65faff';
@@ -166,10 +161,11 @@ function trialHUD(){
  }else if(e.boost>0){msg=powers[e.power]+'  '+e.boost.toFixed(1)+'s';c=skillHues[e.power]}
  else if(P.charge!=null){msg='闪避释放 · '+powers[P.charge];c=skillHues[P.charge]}
  if(!msg)return;
- const y=H>490?H*.76:H-64;
- const w=Math.min(W*.58,210);
- rect((W-w)/2,y-16,w,25,'#061126e8');text(msg,W/2,y+1,Math.min(13,w/15.3),c);
- if(e.active||e.boost>0)rect((W-w)/2,y+9,w*(e.active?e.time/18:e.boost/12),2,c)
+ const wide=W>H, w=Math.min(W*.58,210);
+ const center=wide&&W>=675?W-w/2-14:W/2;
+ const y=wide?(W>=675?hudInset+84:H-109):Math.min(H*.76,skillPos()[1]-43);
+ rect(center-w/2,y-16,w,25,'#061126e8');text(msg,center,y+1,Math.min(13,w/15.3),c);
+ if(e.active||e.boost>0)rect(center-w/2,y+9,w*(e.active?e.time/18:e.boost/12),2,c)
 }
 
 // Optional one-wave wager. The next checkpoint records the exact modifier and unused upgrades.
@@ -185,12 +181,12 @@ function forgeOffer(){
 function bindOffers(){
  if($('risk'))on('risk',()=>{P.wager=P.wager!=null?null:(wave+(P.seed||0))%3;market()});
  if($('forge'))on('forge',()=>{
-  const items=P.guns.map((g,j)=>g.l<5?btn('up'+j,weapons[g.i][0]+'　'+g.l+' 阶 → '+(g.l+1)+' 阶','item'):'').join('');
-  show(heading('刘德元的改装台')+'<small>升阶券 ×'+P.stamps+' · 本局有效，可留到以后使用</small>'+(items||'<p>当前武器已全部满阶。</p>')+btn('cash','兑换 '+(30+wave*3)+' 零件'));
+  const items=P.guns.map((g,j)=>g.l<5?btn('up'+j,weaponIcon(g.i,g.l+1)+weapons[g.i][0]+'　'+g.l+' 阶 → '+(g.l+1)+' 阶','item'):'').join('');
+  show(heading('战地改装台')+'<small>升阶券 ×'+P.stamps+' · 本局有效，可留到以后使用</small>'+(items||'<p>当前武器已全部满阶。</p>')+btn('cash','兑换 '+Math.floor((14+Math.floor(wave*1.5))*resourceFactor()/20)+' 零件'));
   on('close',market);
-  on('cash',()=>{parts+=30+wave*3;P.stamps--;market()});
+  on('cash',()=>{parts+=Math.floor((14+Math.floor(wave*1.5))*resourceFactor()/20);P.stamps--;market()});
   P.guns.forEach((g,j)=>{if(g.l<5)on('up'+j,()=>{
-   g.l++;P.stamps--;market();syncSkills();sfx('reward',.48)
+   g.l++;P.stamps--;syncSkills();market();craftFX(weapons[g.i][0]+' · 升阶',modelIcon(g.i));sfx('reward',.48)
   })})
  })
 }

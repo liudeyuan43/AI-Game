@@ -44,6 +44,15 @@ function chooseSpawn(r,size){
  pt.x=P.x>0?-zone.rim.u:zone.rim.u;pt.y=rand(zone.rim.v*1.6)-zone.rim.v*.8;
  keepInside(pt);return pt
 }
+// The map is static. Move its compositor layer with the exact same camera as the actors.
+terrain.id='ground';
+terrain.style.cssText='pointer-events:none;transform-origin:0 0;will-change:transform;inset:0 auto auto 0;width:auto;height:auto';
+canvas.before(terrain);
+let lastMapTransform='';
+function moveTerrain(dx,dy){
+ const matrix='matrix('+S+',0,0,'+S+','+(dx-zone.w*S)+','+(dy-zone.h*S)+')';
+ if(matrix!==lastMapTransform)terrain.style.transform=lastMapTransform=matrix
+}
 function loadTerrain(id){
  zone=zones[id];mapScale();zone.rim=shape(zone);
  if(terrainId===id)return;
@@ -85,9 +94,8 @@ function loadTerrain(id){
  }
 }
 function paintTerrain(){
- ctx.drawImage(terrain,-zone.w,-zone.h);
  const accent=zone.accent;
- for(let j=0;j<98;j++){
+ for(let j=0;j<(quality?36:98);j++){
   let x=Math.cos(j*417)*zone.w+9*Math.sin(t*1.4+j),y=zone.h-((j*177+t*(12+j%9))%(zone.h*2));
   if(Math.abs(x-cameraX)>W/(S*2)||Math.abs(y-cameraY)>H/(S*2))continue;
   ctx.globalAlpha=.34+.29*Math.sin(t*1.97+j);rect(x,y,j%3+1,2,accent)

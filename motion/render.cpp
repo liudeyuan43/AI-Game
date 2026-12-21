@@ -33,12 +33,18 @@ double fract(double t){return t-floor(t);}
 double ease(double n){n=unit(n);return n*n*(3-2*n);}
 struct Pixel{double depth=-10000;V color;bool lit=false;};
 const int SS=2;
+#ifdef FALL_POSE
+V fallPose(V);
+#endif
 struct Frame{
  int n; double unitPx,ca,sa;vector<Pixel> buf;
  void reset(int size,double width,double angle){
   n=size*SS;unitPx=n/width;ca=cos(angle);sa=sin(angle);buf.assign(n*n,{});
  }
  V project(V v){
+  #ifdef FALL_POSE
+  v=fallPose(v);
+  #endif
   double x=ca*v.x-sa*v.y, y=sa*v.x+ca*v.y,z=v.z-.4;
   return {n*.5+x*unitPx,n*.5+(y*.56-z*.82849)*unitPx,(y*.82849+z*.56)*unitPx};
  }
@@ -166,7 +172,9 @@ void legs(double p,bool idle){
  plate(center+V{.12,0,.037},{.03,.062,.032},steel);
 }
 #include "strike.inc"
+#include "squad.inc"
 void ranger(double p,double swing=-1){
+ if(job){ally(p,swing);return;}
  // Two tails of the scarf ripple after the helmet, behind a raised collar.
  for(int s:{-1,1}){
   V prev{-.065,s*.065,.725};
@@ -187,7 +195,7 @@ void ranger(double p,double swing=-1){
  for(int s:{-1,1}){
   V shoulder{.012,s*.182,.651},elbow{.103,s*.239,.507},hand{s>0?.25:.36,s>0?.132:.02,.576};
   if(swing>=0&&s<0){elbow={-.104,-.31,.537};hand={.075,-.304,.523};}
-  if(swing>=0&&s>0)sword(swing);
+  if(swing==-2){} else if(swing>=0&&s>0)sword(swing);
   else{
   rod(shoulder,elbow,.088,.076,navy);orb(elbow,.079,dark);
   rod(elbow,hand,.085,.067,blue);orb(hand,.071,dark);
@@ -209,7 +217,7 @@ void ranger(double p,double swing=-1){
  plate({.195,0,.873},{.053,.15,.05},fire,.06);
  plate({.236,0,.88},{.017,.107,.018},0x1fff890);
  plate({.194,0,.777},{.045,.108,.038},blue);
- if(swing>=0)return;
+ if(swing>=0||emptyHands)return;
  plate({.333,.095,.656},{.196,.074,.072},dark);
  plate({.346,.095,.697},{.165,.075,.05},steel);
  plate({.36,.095,.637},{.148,.078,.031},blue);
